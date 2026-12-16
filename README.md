@@ -1,87 +1,87 @@
-# Slingshot3D 三维物理实验台
+# Slingshot3D: 3D Physics Testbed
 
-在一个 Swing 窗口中观察刚体碰撞、软块形变和水粒子运动。按 **L** 可进入双球落体实验，记录两种材料的反弹曲线。
+Observe rigid-body collisions, soft-body deformations, and water particle dynamics within a single Swing window. Press **L** to enter the dual-sphere drop experiment and record the rebound curves of two distinct materials.
 
-## 运行与编译
+## Execution and Compilation
 
-完整解压后，使用带图形界面的 Java 17 或更高版本。程序和三张天空贴图均在 **Slingshot3D.jar** 内，可以离线演示。
+After extracting the archive completely, run the application using Java 17 or later with a graphical user interface. The executable program and three skybox textures are bundled inside **Slingshot3D.jar**, enabling offline demonstration.
 
-1. 如果电脑已用 Java 打开 JAR 文件，双击 **Slingshot3D.jar**。
-2. 如果双击后打开了压缩软件或没有窗口，在解压目录中打开终端，输入 `java -jar Slingshot3D.jar`。可用 `java -version` 检查当前 Java 版本。
-3. 从源码运行时，在 IDE 中选择 JDK 17 或更高版本，将 `src` 设为源文件夹，项目根目录设为工作目录，启动 `com.slingshot3d.Main`。源码编码为 UTF-8，使用标准 Java 和 Swing。
+1. If `.jar` files are already associated with Java on your system, double-click **Slingshot3D.jar**.
+2. If double-clicking opens an archive manager or fails to launch a window, open a terminal in the extracted directory and execute `java -jar Slingshot3D.jar`. You can verify your active Java version using `java -version`.
+3. When running from source code, select JDK 17 or later in your IDE, configure `src` as the source root, set the project root directory as the working directory, and launch `com.slingshot3d.Main`. The source code is UTF-8 encoded and relies exclusively on standard Java and Swing.
 
-![三态靶场](docs/screenshots/overview.png)
+![Three-State Shooting Range](docs/screenshots/overview.png)
 
-## 水池后壁与池沿
+## Pool Back Wall and Rim
 
-第二关按 **4** 切换至水池特写。选择软块，在后壁附近的地面位置添加物体。也可以把木箱和软块连续添加在池角，按空格暂停，再按 **N** 单步观察。物体可以从池沿上方越过，池壁会挡住低位运动的物体。
+In Level 2, press **4** to switch to the pool close-up view. Select the soft block and place objects on the ground near the back wall. Alternatively, sequentially add wooden crates and soft blocks at the pool corner, press Space to pause, and press **N** to step through the simulation frame by frame. Objects can clear the top of the pool rim, whereas the pool walls obstruct objects moving at lower elevations.
 
-下图来自同一个落块实验。第二关在 x = 2 m、z = 20 m 处添加一个软块，运行 90 步，在 1.50 秒记录画面。
+The figures below are captured from the same block-drop experiment. In Level 2, a soft block is spawned at $x = 2\text{ m}, z = 20\text{ m}$, simulated for 90 steps, and recorded at $1.50\text{ s}$.
 
-| 仅检查软块角点 | 检查变形后的整体轮廓 |
+| Checking Soft-Block Corners Only | Checking Deformed Overall Contour |
 |---|---|
-| ![原接触模型](docs/screenshots/pool-rim-before.png) | ![修正后的接触模型](docs/screenshots/pool-rim-after.png) |
+| ![Original Contact Model](docs/screenshots/pool-rim-before.png) | ![Revised Contact Model](docs/screenshots/pool-rim-after.png) |
 
-[池壁测试记录](docs/pool-wall.csv) 与 [原模型对照记录](docs/pool-wall-before.csv) 包含同一组 64 项测试，具体输入与判据见 [实现说明](docs/SPEC.md)。
+The [Pool Wall Test Log](docs/pool-wall.csv) and [Baseline Model Comparison Log](docs/pool-wall-before.csv) contain the same set of 64 test cases; refer to the [Implementation Specification](docs/SPEC.md) for detailed inputs and evaluation criteria.
 
-## 第三关怎么观察
+## Observing Level 3
 
-1. 点击 **3 多米诺塔**，再点 **重置并演示**。程序会重新加载第三关，使用默认重力、铁球和 30° 仰角，切换到骨牌特写。演示与手动释放使用相同的物理计算。
-2. 按 **X** 切换四分之一速度，按空格暂停，再按 **N** 逐步看。特写视角只统计曾经倾倒至少 45° 的骨牌。其他视角统计全关全部目标，还包括木箱与浮标。
-3. 手动操作时，点 **重置当前关卡** 回到射手视角。释放后按 **4** 观察。比较球碰到牌的中央、上沿和侧边时，牌底滑动与牌身转动的区别。按 **1** 返回。
-4. 五张牌按珊瑚红、金黄、青绿、蓝、紫排列。上半面的点数从一到五，可在交叠时辨认不同的牌。配色集中在 SceneColors.java，右侧采用 Swing 原生浅色控件。
+1. Click **3 Domino Tower**, then click **Reset & Demo**. The application reloads Level 3 using default gravity, an iron sphere, and a $30^\circ$ elevation angle, switching directly to the domino close-up view. The automated demonstration and manual launches execute identical physics calculations.
+2. Press **X** to toggle quarter-speed playback, Space to pause, and **N** to advance step by step. The close-up camera tracks only dominoes that have tilted by at least $45^\circ$. Other camera views track all targets across the entire level, including wooden crates and buoys.
+3. For manual operation, click **Reset Current Level** to return to the shooter view. After launching the sphere, press **4** to observe the impact. Compare base sliding versus body rotation when the sphere strikes the center, upper edge, or lateral side of a domino. Press **1** to return.
+4. The five dominoes are arranged in coral red, golden yellow, cyan-green, blue, and violet. Pip counts from one to five on the upper faces allow individual tiles to be distinguished when overlapping. Color definitions are centralized in SceneColors.java, and the right-hand control panel utilizes native light-themed Swing components.
 
-[初始排列](docs/screenshots/domino.png)　[倾倒过程](docs/screenshots/chain.png)　[落稳状态](docs/screenshots/settled.png)
+[Initial Arrangement](docs/screenshots/domino.png)　[Toppling Process](docs/screenshots/chain.png)　[Settled State](docs/screenshots/settled.png)
 
-![第三关的骨牌连锁](docs/screenshots/chain.png)
+![Domino Chain Reaction in Level 3](docs/screenshots/chain.png)
 
-## 第四关怎么观察
+## Observing Level 4
 
-选择 **4 软墙攻防**，按 **4** 切换到软墙特写。按 **1** 回到射手视角，释放球后再按 **4**，观察软块受挤压和回弹。也可在下拉框中选软块，连续点击同一片场地，观察相邻块如何分开落稳。
+Select **4 Soft Wall Challenge** and press **4** to switch to the soft-wall close-up view. Press **1** to return to the shooter view, launch the sphere, and press **4** again to observe the compression and elastic rebound of the soft blocks. You may also select the soft block from the drop-down menu and click repeatedly on the same ground area to observe how adjacent blocks separate and settle.
 
-[软墙初始位置](docs/screenshots/wall.png)　[撞击软墙](docs/screenshots/wall-hit.png)　[水池中的软块](docs/screenshots/water-soft.png)
+[Initial Soft Wall Configuration](docs/screenshots/wall.png)　[Impact on Soft Wall](docs/screenshots/wall-hit.png)　[Soft Blocks in the Pool](docs/screenshots/water-soft.png)
 
-## 播放速度
+## Playback Speed
 
-自由场景默认 **1.25×**。右侧可切换为实时 **1×**、慢放 **0.25×** 或 **1.5×**。按 **X** 慢放，再按一次恢复原倍率。切换场景时退出慢放。双球实验默认按 **1×** 播放，曲线和 CSV 使用仿真时间。改变播放速度不改变重力、碰撞参数和每一步的时长。
+Free-play scenes default to **1.25×** speed. The right-hand panel allows switching to real-time (**1×**), slow motion (**0.25×**), or **1.5×**. Press **X** to toggle slow motion, and press it again to restore the previous playback multiplier. Switching scenes automatically exits slow motion. The dual-sphere experiment defaults to **1×** playback, with both plotted curves and CSV exports indexed by simulation time. Modifying playback speed does not alter gravity, collision parameters, or the fixed simulation timestep.
 
-## 其他演示
+## Additional Demonstrations
 
-- 在三态靶场观察右侧的 14 个实体和 360 个水粒子。一个水池仅占实体列表中的一个位置。在“点击地面/随机生成”下拉框里选择类型，再点击场地，观察节点和弹簧数如何变化。
-- 水池场景下按 4 看入水与漂浮，按 X 切换四分之一速度。切换到多米诺塔或软墙攻防，按空格暂停、N 单步，观察碰撞前后的位移和应变。
-- 按 L 进入双球实验。两球从球底距地面 3 米处同步释放，默认重力下 4 秒采样完成并自动暂停。按 R 重做。若要保留数据，请在重新释放、切换场景或改变重力前导出 CSV。拖动重力滑块会在松手时清空曲线并暂停，按空格开始下一组。
-- 观察两球的首次反弹。忽略空气阻力时，理论首跳高度等于初始高度乘以恢复系数的平方。采样时刻不一定正好落在最高点。
+- In the Three-State Shooting Range, inspect the 14 entities and 360 water particles listed on the right. An entire water pool occupies only a single slot in the entity list. Select an object type from the "Click Ground / Random Spawn" drop-down menu, click on the field, and observe how the node and spring counts update dynamically.
+- In the pool scene, press 4 to observe water entry and buoyancy, and press X to toggle quarter-speed playback. Switch to Domino Tower or Soft Wall Challenge, then use Space to pause and N to single-step through pre- and post-collision displacements and strains.
+- Press L to enter the dual-sphere experiment. Both spheres are released simultaneously with their bottom surfaces $3\text{ m}$ above the ground; under default gravity, sampling completes after $4\text{ s}$ and pauses automatically. Press R to repeat the trial. To preserve experimental results, export the CSV file before relaunching, switching scenes, or adjusting gravity. Dragging the gravity slider clears the curves and pauses the simulation upon release; press Space to initiate the next trial.
+- Observe the first rebound of both spheres. Neglecting air resistance, the theoretical peak height of the first bounce equals the initial drop height multiplied by the square of the coefficient of restitution. Discrete sampling timestamps do not necessarily coincide with the exact apex.
 
-![双球实验](docs/screenshots/drop.png)
+![Dual-Sphere Drop Experiment](docs/screenshots/drop.png)
 
-## 控制
+## Controls
 
-| 操作 | 功能 |
+| Action | Function |
 |---|---|
-| 左键向下拖球并释放 | 自由场景中预览轨迹并释放。侧视下向左下拖动，Esc 取消。预测点表示未遇到障碍的运动。 |
-| 鼠标滚轮或上下方向键 | 瞄准时调仰角，平时滚轮缩放。侧视拉伸方向由鼠标决定。 |
-| 左键点击场内地面 | 在 z ≥ 3 m 的区域添加选定物体。场内最多保留 80 个实体。 |
-| 右键拖动 | 旋转视角 |
-| 中键或 Shift + 右键拖动，W/A/S/D | 平移 |
-| 1 / 2 / 3 / 4 | 射手、侧视、全景、特写。第一、二关看水池，第三关看骨牌，第四关看软墙。选择视角会退出追踪。 |
-| F / X / T | 追踪小球、慢放、切换材料 |
-| 空格 / N | 暂停或继续、单步并保持暂停 |
-| L / R | 切换模式、装填或重新释放双球 |
+| Left-click and drag sphere downward, then release | Preview trajectory and launch in free-play scenes. In side view, drag downward and to the left; press Esc to cancel. Trajectory dots indicate unobstructed motion. |
+| Mouse wheel or Up/Down arrow keys | Adjust launch elevation while aiming; zoom camera otherwise. In side view, pull direction is determined by cursor position. |
+| Left-click on field ground | Spawn the selected object in the region $z \ge 3\text{ m}$. Up to 80 entities are retained simultaneously. |
+| Right-click and drag | Orbit camera |
+| Middle-click or Shift + right-click and drag, W/A/S/D | Pan camera |
+| 1 / 2 / 3 / 4 | Shooter, Side, Overview, and Close-up views (Pool in Levels 1–2, Dominoes in Level 3, Soft Wall in Level 4). Selecting a view cancels sphere tracking. |
+| F / X / T | Track sphere, toggle slow motion, switch sphere material |
+| Space / N | Pause/resume simulation, single-step while remaining paused |
+| L / R | Toggle mode, reload or relaunch spheres in the dual-sphere experiment |
 
-## 交付内容
+## Deliverables
 
-- [Word 课程报告](Slingshot3D_Report.docx)　按五章组织，表 1 逐条说明八项课程要求的实现和验证方法。
-- [实验数据](docs/drop-earth.csv)　默认重力下 241 条记录，含初始时刻。
-- [技术说明](docs/SPEC.md) 和 [类图源码](docs/class_diagram.puml)。
-- [测试日志](docs/test-results.txt) 和 [早期版本对照计时](docs/benchmark.txt)。早期对照仅覆盖物理步，本次分段计时见下文。
-- `src/com/slingshot3d/` 含 24 个 Java 源文件。测试目录提供 SelfTest、RegressionTest、DominoTest、SoftContactTest、SoftSweep、Preview、Benchmark、WaterExperiment、FrameBenchmark、WindowRate、PoolWallTest。
-- [水池特写](docs/screenshots/pool.png) 和 [完整曲线](docs/screenshots/result.png)。离线截图不显示实时帧率。
-- [骨牌输入对照](docs/domino-sweep.csv)　每组运行 6 秒，记录倒牌数、最大重叠、最低角点高度和回滚次数。
-- [软块密集添加对照](docs/soft-sweep.csv)　第二关和第四关各 12 组，记录软块中心间距、最大应变和回滚次数。
+- [Word Course Report](Slingshot3D_Report.docx)　Structured into five chapters; Table 1 details the implementation and verification methodology for each of the eight course requirements.
+- [Experimental Data](docs/drop-earth.csv)　241 records under standard gravity, including the initial timestamp.
+- [Technical Specification](docs/SPEC.md) and [Class Diagram Source](docs/class_diagram.puml).
+- [Test Log](docs/test-results.txt) and [Early-Version Benchmark Timings](docs/benchmark.txt). Early benchmarks measured physics steps only; phased frame timings are detailed below.
+- `src/com/slingshot3d/` contains 24 Java source files. The test suite provides SelfTest, RegressionTest, DominoTest, SoftContactTest, SoftSweep, Preview, Benchmark, WaterExperiment, FrameBenchmark, WindowRate, and PoolWallTest.
+- [Pool Close-Up](docs/screenshots/pool.png) and [Complete Rebound Curves](docs/screenshots/result.png). Offline screenshots omit the real-time FPS counter.
+- [Domino Input Sweep](docs/domino-sweep.csv)　Each trial runs for $6\text{ s}$, recording fallen tile count, maximum penetration overlap, minimum corner elevation, and rollback count.
+- [Dense Soft-Block Spawn Sweep](docs/soft-sweep.csv)　12 trials each for Levels 2 and 4, recording center-to-center spacing, peak strain, and rollback count.
 
-## 命令行复现
+## Command-Line Reproduction
 
-在项目根目录使用 JDK 17 或更高版本。第一行编译源码和测试，第二行从编译结果启动窗口。关闭窗口后可以继续运行测试。
+Execute the following commands from the project root directory using JDK 17 or later. The first command compiles all source and test files, and the second launches the GUI from the compiled classes. Testing suites may be run after closing the window.
 
 ```text
 javac --release 17 -encoding UTF-8 -d build src/com/slingshot3d/*.java test/*.java
@@ -90,7 +90,7 @@ java -cp build com.slingshot3d.SelfTest
 java -cp build com.slingshot3d.RegressionTest
 ```
 
-以下命令依次输出 24 组软块试验、66 组骨牌试验和第二关的物理步计时。最后一行用发布版离线生成第四关特写，关卡与视角编号均从 0 开始。
+The following commands sequentially output the 24 soft-block trials, 66 domino trials, and physics-step timings for Level 2. The final command uses the release JAR to render an offline close-up snapshot of Level 4 (level and camera indices are zero-based).
 
 ```text
 java -cp build com.slingshot3d.SoftSweep
@@ -99,9 +99,9 @@ java -cp build com.slingshot3d.Benchmark
 java -jar Slingshot3D.jar --snapshot wall.png 3 3 idle 1
 ```
 
-## 复现报告第四章的实验
+## Reproducing Experiments from Chapter 4 of the Report
 
-在根目录完成上述编译后，可分别运行以下三个测试。
+After compiling the codebase in the root directory as shown above, run the following three benchmark suites individually:
 
 ```text
 java -cp build com.slingshot3d.WaterExperiment
@@ -109,14 +109,14 @@ java -cp build com.slingshot3d.FrameBenchmark
 java -cp build com.slingshot3d.WindowRate
 ```
 
-命令默认在当前目录分别生成 water-local.csv、frames-local.csv 和 window-local.csv。再次运行会更新相应本地记录，保留 docs 中随报告提交的样本。也可在类名后追加一个输出文件名。
+By default, these commands generate water-local.csv, frames-local.csv, and window-local.csv in the current working directory. Subsequent runs overwrite the corresponding local files while preserving the reference samples submitted under docs. Optionally, append a custom output filename after the class name.
 
-- [双球入水](docs/water.csv)　水池含 300 个粒子，静水面高 1.40 米。两球球心初始高度均为 1.50 米，水平相距 3 米。每个物理步记录两球球心高度，含起点共 601 行数据。
-- [分段计时](docs/frames.csv)　对第二、三、四关各预热 180 步，再分别记录 3 轮，每轮 180 步。每帧推进一个物理步，随后在 1260 × 766 的图像上绘制完整界面。每关共 540 行。统计方法见报告表 6。
-- [实时帧率](docs/window.csv)　需要桌面环境。测试将 Swing 窗口移至屏幕外，按默认 1.25 倍速运行。每关先运行约 1.1 秒，随后每隔 0.6 秒读取一次窗口的帧率统计值，记录 8 次后切换场景。测试结束时窗口自动关闭。
+- [Dual-Sphere Water Entry](docs/water.csv)　The pool contains 300 particles with a quiescent water surface elevation of $1.40\text{ m}$. Both sphere centers start at an elevation of $1.50\text{ m}$ with a horizontal separation of $3\text{ m}$. Center elevations are recorded at every physics step, yielding 601 rows including the initial state.
+- [Phased Frame Timing](docs/frames.csv)　Levels 2, 3, and 4 undergo 180 warm-up steps each, followed by 3 recorded runs of 180 steps per level. Each frame advances one physics step and renders the complete interface onto a $1260 \times 766$ canvas, producing 540 rows per level. Statistical methods are detailed in Table 6 of the report.
+- [Real-Time Window Frame Rate](docs/window.csv)　Requires a desktop display environment. The test positions the Swing window off-screen and runs at the default 1.25× speed. Each level runs for approximately $1.1\text{ s}$ before sampling the window's FPS counter every $0.6\text{ s}$ for 8 readings, then advances to the next scene. The window closes automatically upon completion.
 
-两组计时都使用各关的特写视角。第二关使用 24° 仰角与 250 像素竖直拖动量，第三关运行“重置并演示”，第四关使用 30° 与 200 像素。计时数据会随电脑配置、图形环境和负载变化。
+Both timing suites utilize the close-up camera view for each respective level. Level 2 uses a $24^\circ$ elevation angle and a 250-pixel vertical drag; Level 3 runs "Reset & Demo"; Level 4 uses a $30^\circ$ elevation angle and a 200-pixel drag. Measured timings vary depending on hardware specifications, graphics drivers, and system load.
 
-## 素材
+## Assets
 
-沿用原项目的三张天空全景图。原项目标注来源为 [Poly Haven](https://polyhaven.com/hdris)，素材名为 belfast_sunset_puresky、kloofendal_48d_partly_cloudy_puresky、kloppenheim_02_puresky，许可为 CC0。
+The three skybox panoramas are retained from the original project. Originally sourced from [Poly Haven](https://polyhaven.com/hdris), the assets are belfast_sunset_puresky, kloofendal_48d_partly_cloudy_puresky, and kloppenheim_02_puresky, licensed under CC0.
