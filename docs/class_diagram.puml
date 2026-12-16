@@ -1,0 +1,463 @@
+@startuml Slingshot3D_Class_Diagram
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+
+package "com.slingshot3d" {
+
+  class Main {
+    + {static} main(args : String[]) : void
+    - {static} renderSnapshot(outPath : String, level : int, view : int, mode : String, skyIdx : int) : void
+  }
+
+  class MainFrame extends JFrame {
+    - world : PhysicsWorld
+    - camera : Camera3D
+    - simPanel : SimulationPanel
+    - controlPanel : ControlPanel
+    - loopTimer : Timer
+    - lastTickNanos : long
+    + MainFrame()
+  }
+
+  class SimulationPanel extends JPanel {
+    + {static} SKY_NAMES : String[]
+    + world : PhysicsWorld
+    + camera : Camera3D
+    - faces : ArrayList<Face3D>
+    - fps : int
+    - elevationDeg : double
+    - spawnKind : int
+    - skyTheme : int
+    - followProjectile : boolean
+    + SimulationPanel(world : PhysicsWorld, camera : Camera3D)
+    + {static} getSkyImage(idx : int) : BufferedImage
+    + getFps() : int
+    + getElevationDeg() : double
+    + setElevationDeg(deg : double) : void
+    + setSpawnKind(kind : int) : void
+    + setSkyTheme(idx : int) : void
+    + setFollowProjectile(follow : boolean) : void
+    + isFollowProjectile() : boolean
+    ~ demonstrateDominoes() : void
+    # paintComponent(g : Graphics) : void
+  }
+
+  class ControlPanel extends JPanel {
+    - world : PhysicsWorld
+    - simPanel : SimulationPanel
+    - stats : JLabel[]
+    - angle : JSlider
+    - pause : JButton
+    - levels : JButton[]
+    - timer : Timer
+    + ControlPanel(world : PhysicsWorld, simPanel : SimulationPanel)
+    ~ sync() : void
+    + stopTimers() : void
+  }
+
+  class Vec3 {
+    + x : double
+    + y : double
+    + z : double
+    + set(x : double, y : double, z : double) : Vec3
+    + add(other : Vec3) : Vec3
+    + sub(other : Vec3) : Vec3
+    + scale(s : double) : Vec3
+    + addScaled(other : Vec3, s : double) : Vec3
+    + dot(other : Vec3) : double
+    + cross(other : Vec3, out : Vec3) : Vec3
+    + length() : double
+    + normalize() : Vec3
+    + distance(other : Vec3) : double
+    + copy() : Vec3
+    + isFinite() : boolean
+  }
+
+  abstract class PhysicalEntity3D {
+    - {static} nextId : int
+    + id : int
+    # pos : Vec3
+    # vel : Vec3
+    # mass : double
+    # invMass : double
+    # restitution : double
+    # friction : double
+    + submergedRatio : double
+    + {abstract} update(h : double, g : double) : void
+    + {abstract} collectFaces(out : List<Face3D>, cam : Camera3D) : void
+    + {abstract} kineticEnergy() : double
+    + {abstract} boundingRadius() : double
+    + {abstract} typeName() : String
+    + potentialEnergy(g : double) : double
+    + applyImpulse(px : double, py : double, pz : double) : void
+    + translate(dx : double, dy : double, dz : double) : void
+    + isStatic() : boolean
+    + isFinite() : boolean
+    + shadowRadius() : double
+    + drawShadow(g2 : Graphics2D, cam : Camera3D) : void
+    + {static} tintUnderwater(base : Color, ratio : double) : Color
+  }
+
+  enum ProjectileType <<enum>> {
+    IRON
+    RUBBER
+    + radius : double
+    + mass : double
+    + restitution : double
+    + color : Color
+    + label : String
+  }
+
+  class SphereProjectile extends PhysicalEntity3D {
+    + type : Type
+    + radius : double
+    + launched : boolean
+    + linearDrag : double
+    + skipCooldown : double
+    - trail : double[]
+    + SphereProjectile(x : double, y : double, z : double, type : Type)
+    + markLaunched() : void
+    + clearTrail() : void
+    + update(h : double, g : double) : void
+    + collectFaces(out : List<Face3D>, cam : Camera3D) : void
+    + kineticEnergy() : double
+    + boundingRadius() : double
+    + typeName() : String
+  }
+
+  class RigidBlock extends PhysicalEntity3D {
+    + hx : double
+    + hy : double
+    + hz : double
+    + initPos : Vec3
+    + knockedDown : boolean
+    + floatingTarget : boolean
+    + tiltAngle : double
+    + tiltOmega : double
+    + tiltAboutX : boolean
+    + tiltPivot : double
+    + hasSupport : boolean
+    + hasBoxSupport : boolean
+    + grounded : boolean
+    + supMinX : double
+    + supMaxX : double
+    + supMinZ : double
+    + supMaxZ : double
+    + RigidBlock(x : double, y : double, z : double, hx : double, hy : double, hz : double, mass : double)
+    + setCustomColor(c : Color) : void
+    + resetSupport() : void
+    + recordSupport(minX : double, maxX : double, minZ : double, maxZ : double, bot : RigidBlock) : void
+    + recordEccentricLoad(topMass : double, cx : double, cz : double) : void
+    + applyOverhangTopple(h : double, g : double) : void
+    + getWorldObb(out15 : double[]) : void
+    + effectiveInertia() : double
+    + addTiltImpulse(jx : double, jz : double, contactY : double) : void
+    + update(h : double, g : double) : void
+    + collectFaces(out : List<Face3D>, cam : Camera3D) : void
+    + drawShadow(g2 : Graphics2D, cam : Camera3D) : void
+    + kineticEnergy() : double
+    + boundingRadius() : double
+    + shadowRadius() : double
+    + typeName() : String
+  }
+
+  class DominoBlock extends RigidBlock {
+    ~ axis : Vec3[3]
+    ~ spin : Vec3
+    + update(h : double, g : double) : void
+    + getWorldObb(out15 : double[]) : void
+    ~ inverseInertia(input : Vec3, out : Vec3) : void
+    ~ bottom() : double
+    + collectFaces(out : List<Face3D>, cam : Camera3D) : void
+  }
+
+  class DominoSolver {
+    ~ solve(entities : List<PhysicalEntity3D>, pool : FluidPool3D) : int
+  }
+
+  class PlaybackClock {
+    - pending : double
+    ~ rate() : Rate
+    ~ newScene(experiment : boolean) : void
+    ~ advance(w : PhysicsWorld, elapsed : double) : int
+    ~ toggleSlow() : void
+  }
+
+  class SoftContacts {
+    ~ measure(first : ElasticSoftBlock, second : PhysicalEntity3D) : double
+    ~ solve(first : ElasticSoftBlock, second : PhysicalEntity3D) : boolean
+  }
+
+  class SceneColors {
+    ~ {static} domino(index : int) : Color
+    ~ {static} mix(a : Color, b : Color, t : double) : Color
+  }
+
+  class StaticWall extends RigidBlock {
+    + StaticWall(x : double, y : double, z : double, hx : double, hy : double, hz : double)
+    + update(h : double, g : double) : void
+    + getWorldObb(out15 : double[]) : void
+    + effectiveInertia() : double
+    + addTiltImpulse(jx : double, jz : double, contactY : double) : void
+    + isStatic() : boolean
+    + typeName() : String
+  }
+
+  class ElasticSoftBlock extends PhysicalEntity3D {
+    + {static} NODE_COUNT : int = 8
+    + {static} SPRING_COUNT : int = 28
+    + {static} FACES : int[][]
+    + px : double[]
+    + py : double[]
+    + pz : double[]
+    + vx : double[]
+    + vy : double[]
+    + vz : double[]
+    + sa : int[]
+    + sb : int[]
+    + rest : double[]
+    + k : double[]
+    + c : double[]
+    + ElasticSoftBlock(cx : double, cy : double, cz : double)
+    + syncCenterPublic() : void
+    + computeFacePlanes(outCenter18 : double[], outNormal18 : double[]) : void
+    + update(h : double, g : double) : void
+    + nearestNodes(nx : double, ny : double, nz : double, out4 : int[]) : void
+    + patchVelocity(idx4 : int[], out : Vec3) : void
+    + applyPatchImpulse(idx4 : int[], ppx : double, ppy : double, ppz : double) : void
+    + movePatch(idx4 : int[], dx : double, dy : double, dz : double) : void
+    + bounds(out6 : double[]) : void
+    + elasticEnergy() : double
+    + maxStrain() : double
+    + collectFaces(out : List<Face3D>, cam : Camera3D) : void
+    + kineticEnergy() : double
+    + boundingRadius() : double
+    + typeName() : String
+  }
+
+  class SpatialHashGrid3D {
+    + {static} TABLE_SIZE : int = 4096
+    + cellSize : double
+    + head : int[]
+    + next : int[]
+    + SpatialHashGrid3D(cellSize : double, maxItems : int)
+    + clear() : void
+    + cell(v : double) : int
+    + {static} hash(cx : int, cy : int, cz : int) : int
+    + insert(idx : int, x : double, y : double, z : double) : void
+  }
+
+  class FluidPool3D extends PhysicalEntity3D {
+    + {static} PARTICLE_RADIUS : double = 0.12
+    + {static} PARTICLE_MASS : double = 0.10
+    + {static} H_SPH : double = 0.35
+    + {static} WATER_DENSITY : double = 25.0
+    + minX : double
+    + maxX : double
+    + minZ : double
+    + maxZ : double
+    + waterY : double
+    + wallHeight : double
+    + particleCount : int
+    + px : double[]
+    + py : double[]
+    + pz : double[]
+    + vx : double[]
+    + vy : double[]
+    + vz : double[]
+    + grid : SpatialHashGrid3D
+    + avgSpeed : double
+    + airborneCount : int
+    + statusText : String
+    + FluidPool3D(minX : double, maxX : double, minZ : double, maxZ : double, waterY : double, wallHeight : double, particleCount : int)
+    + rebuildGrid() : void
+    + addRipple(x : double, z : double, amp : double) : void
+    + waveHeight(x : double, z : double) : double
+    + update(h : double, g : double) : void
+    + coupleSphere(s : SphereProjectile, h : double, g : double) : void
+    + coupleBlock(b : RigidBlock, h : double, g : double) : void
+    + coupleSoftBlock(soft : ElasticSoftBlock, h : double, g : double) : void
+    + drawShadow(g2 : Graphics2D, cam : Camera3D) : void
+    + collectFaces(out : List<Face3D>, cam : Camera3D) : void
+    + kineticEnergy() : double
+    + potentialEnergy(g : double) : double
+    + boundingRadius() : double
+    + isStatic() : boolean
+    + isFinite() : boolean
+    + typeName() : String
+  }
+
+  class WorldCheckpoint {
+    - savedEntityCount : int
+    - savedFluidCount : int
+    - valid : boolean
+    + capture(world : PhysicsWorld) : void
+    + needsRollback(world : PhysicsWorld) : boolean
+    + restore(world : PhysicsWorld) : void
+  }
+
+  enum SlingshotState <<enum>> {
+    READY
+    AIMING
+    LAUNCHING
+    FLYING
+  }
+
+  class Slingshot {
+    + {static} K_BAND : double = 130.0
+    + {static} C_BAND : double = 3.2
+    + {static} C_REBOUND : double = 0.55
+    + {static} AIR_DAMP : double = 2.0
+    + {static} L0 : double = 0.55
+    + {static} PRED_POINTS : int = 31
+    + predX : double[]
+    + predY : double[]
+    + predZ : double[]
+    + predictedV0 : Vec3
+    - state : State
+    - pouch : Vec3
+    - pouchVel : Vec3
+    - loadedProjectile : SphereProjectile
+    + reload(type : Type, entities : ArrayList<PhysicalEntity3D>) : void
+    + beginAim() : void
+    + aimTo(dxPix : double, dyPix : double, elevationDeg : double, gravityY : double, linearDrag : double) : void
+    + aimWithCamera(dxPix : double, dyPix : double, cam : Camera3D, elevationDeg : double, gravityY : double, linearDrag : double) : void
+    + release() : void
+    + bandForce(p : Vec3, v : Vec3, out : Vec3) : void
+    + elasticPotential() : double
+    + update(h : double, gravityY : double, nextType : Type, entities : ArrayList<PhysicalEntity3D>) : void
+    + computeRearPouchCenter(out : Vec3) : void
+    + predictLaunchVelocity(pullPos : Vec3, projMass : double, outVel : Vec3) : void
+    + updatePrediction(gravityY : double, linearDrag : double) : void
+    + collectFaces(out : List<Face3D>, cam : Camera3D) : void
+  }
+
+  class PhysicsWorld {
+    + {static} DT : double = 1/60
+    + {static} SUBSTEPS : int = 4
+    + {static} ITER : int = 3
+    + entities : ArrayList<PhysicalEntity3D>
+    + slingshot : Slingshot
+    + checkpoint : WorldCheckpoint
+    + gravityY : double
+    + linearDrag : double
+    ~ playback : PlaybackClock
+    + paused : boolean
+    + currentType : SphereProjectile.Type
+    + levelIndex : int
+    + contactCount : int
+    + lastStepMs : double
+    + simTime : double
+    + kineticEnergy : double
+    + potentialEnergy : double
+    + elasticEnergy : double
+    + totalEnergy : double
+    + fluidParticleCount : int
+    + fluidStatus : String
+    + rollbackCount : int
+    + knockedCount : int
+    + totalTargets : int
+    + message : String
+    + getFluidPool() : FluidPool3D
+    + getActiveFlyingProjectile() : SphereProjectile
+    + loadLevel(idx : int) : void
+    + spawnBlock(x : double, z : double) : boolean
+    + spawnSoft(x : double, z : double) : boolean
+    + spawnRandom(kind : int) : boolean
+    + step() : void
+    ~ solveSubstepContacts(hasBoards : boolean, pool : FluidPool3D) : void
+    + resolveCollisions() : void
+    + {static} solveContact(...) : double
+    + {static} testObbSat(a : RigidBlock, oa : double[], b : RigidBlock, ob : double[], out8 : double[]) : boolean
+    + updateStats() : void
+  }
+
+  class Camera3D {
+    - yaw : double
+    - pitch : double
+    - dist : double
+    - target : Vec3
+    + eye : Vec3
+    - fwd : Vec3
+    - right : Vec3
+    - up : Vec3
+    + setViewport(w : int, h : int) : void
+    + getYaw() : double
+    + getPitch() : double
+    + getDist() : double
+    + focal() : double
+    + updateBasis() : void
+    + getBasis(outRight : Vec3, outUp : Vec3, outFwd : Vec3) : void
+    + project(p : Vec3, out : double[]) : boolean
+    + clipLine(a : Vec3, b : Vec3, out6 : double[]) : boolean
+    + projectClippedQuad(quad4 : Vec3[], outX : int[], outY : int[]) : int
+    + screenToGround(sx : int, sy : int) : Vec3
+    + setPreset(idx : int) : void
+    + setSceneView(levelIndex : int, view : int) : void
+    ~ {static} detailFor(levelIndex : int) : String
+    + orbit(dx : double, dy : double) : void
+    + zoom(wheelRotation : int) : void
+    + pan(screenDx : double, screenDy : double) : void
+    + panWorld(forward : double, strafe : double) : void
+    + followPoint(p : Vec3, alpha : double) : void
+  }
+
+  class Face3D {
+    + kind : Kind
+    + depth : double
+    + draw(g2 : Graphics2D) : void
+    + {static} fluidDot(cx : double, cy : double, r : double, depth : double, outer : Color, core : Color) : Face3D
+    + {static} shade(base : Color, nx : double, ny : double, nz : double) : Color
+    + {static} addQuad(...) : Face3D
+    + {static} addBox(...) : void
+    + {static} addBeam(...) : void
+    + {static} addLine(...) : void
+  }
+
+  class DropExperiment {
+    + iron : Track
+    + rubber : Track
+    + finished() : boolean
+    + csv() : String
+    ~ recordStep() : void
+  }
+  class ExperimentView
+  PhysicsWorld *-- "0..1" DropExperiment
+  DropExperiment --> "2" SphereProjectile
+  SimulationPanel ..> ExperimentView
+  ExperimentView ..> DropExperiment
+  Main ..> MainFrame : creates
+  Main ..> PhysicsWorld : snapshot
+  Main ..> SimulationPanel : snapshot
+  MainFrame *-- PhysicsWorld
+  MainFrame *-- Camera3D
+  MainFrame *-- SimulationPanel
+  MainFrame *-- ControlPanel
+  SimulationPanel --> PhysicsWorld
+  SimulationPanel --> Camera3D
+  SimulationPanel *-- "0..*" Face3D
+  ControlPanel --> PhysicsWorld
+  ControlPanel --> SimulationPanel
+  PhysicsWorld *-- "0..*" PhysicalEntity3D
+  PhysicsWorld *-- Slingshot
+  PhysicsWorld *-- WorldCheckpoint
+  PhysicsWorld *-- PlaybackClock
+  MainFrame ..> PlaybackClock
+  PhysicsWorld *-- SoftContacts
+  SoftContacts ..> ElasticSoftBlock
+  SoftContacts ..> RigidBlock
+  PhysicsWorld *-- DominoSolver
+  DominoSolver ..> DominoBlock
+  DominoBlock ..> SceneColors
+  WorldCheckpoint ..> DominoBlock
+  FluidPool3D ..> DominoBlock
+  FluidPool3D *-- SpatialHashGrid3D
+  Slingshot --> SphereProjectile : loadedProjectile
+  Slingshot ..> SlingshotState
+  SphereProjectile ..> ProjectileType
+  PhysicalEntity3D *-- "2" Vec3 : pos, vel
+  RigidBlock *-- Vec3 : initPos
+  Camera3D *-- "5" Vec3
+  Face3D ..> Camera3D : projects
+}
+@enduml

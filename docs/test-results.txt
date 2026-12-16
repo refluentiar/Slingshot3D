@@ -1,0 +1,119 @@
+[PASS] M1.Vec3.dot -> dot=8.0
+[PASS] M1.Vec3.cross -> cross=(0.000, 0.000, 1.000)
+[PASS] M1.Vec3.normalize -> n=(0.600, 0.800, 0.000)
+[PASS] M1.Vec3.addSub -> diff=0.0
+[PASS] M1.Camera.targetCenter -> sx=500.00, sy=350.00
+[PASS] M1.Camera.plusXRight -> plusX sx=585.11 > 500
+[PASS] M1.Projectile.parabola -> y=10.0746 (exp 10.0950), z=10.0000 (exp 10.0000)
+[PASS] M1.Rubber.firstBounce -> rise=1.8222, expected=1.8424, relErr=1.10%
+[PASS] M1.Rubber.settled10s -> y=0.26000, r=0.26000, diff=0.00000
+[PASS] M2.Slingshot.restPotentialZero -> U_rest=0.0
+[PASS] M2.Slingshot.maxPotentialFormula -> U=577.422287, exp=577.422287
+[PASS] M2.Slingshot.launchState -> state=FLYING, substeps=58
+[PASS] M2.Slingshot.speedAndPredict -> actual=11.266, pred=11.266, diff=0.000%
+[PASS] M2.Slingshot.energyConversion -> KE=222.10 J, U=302.03 J, ratio=0.735
+[PASS] M2.Slingshot.autoReload3s -> stateAfter3s=READY
+[PASS] M3.StackedBoxes.stable3s -> maxDisp=0.0052 m, knocked=false
+[PASS] M3.Collision.momentumZ -> p0=35.0000, p1=34.9944, err=0.016%
+[PASS] M3.Level0.knockdown -> knocked=1/7
+[PASS] M3.SoftBlock.drop4s -> ratio=[0.994, 1.001], cy=0.477
+[PASS] M3.SoftBlock.impactAndRecover -> peakStrain=0.2105, after3s=0.0063
+[PASS] M3.Wall.noTunnel25ms -> ballZ=-2.883, wallZ=10.000
+[PASS] M3.AllLevels.stability20s -> L0:13->13(F360) L1:10->10(F500) L2:12->12(F340) L3:14->14(F0)
+[PASS] M4.HUD.victoryMessage -> msg=全部击倒！用了 0 发
+[PASS] M5.Slingshot.rearPouchBehindBall -> actual=(0.419, 0.452, -1.997), err=0.00000000
+[PASS] M5.Slingshot.reboundOscillation -> maxZ=0.481, minZ=-0.378, crossings=9
+[PASS] M5.Range.ironBall20to24m -> el38=22.32m, el42=22.51m
+[PASS] M5.Box.overhangFalls -> topY=0.350 knocked=true, L3Knocked=0, L0Knocked=0
+[PASS] M5.Fluid.spatialHashAndSphRepulsion -> d0=0.150m -> d1=0.561m
+[PASS] M5.Fluid.buoyancyIronSinksWoodFloats -> ironY=0.260, crateY=1.405, softY=1.722
+[PASS] M5.Fluid.ironSplashAndRubberSkip -> maxAirborne=43, rubberSkipped=true
+[PASS] M5.Fluid.perfUnder4ms -> avgStep=0.123 ms/tick (500 particles)
+[PASS] M5.Checkpoint.rollbackOnNaN -> rollbacks=1, finite=true, entities=14
+[PASS] M5.Fluid.noIntangibleWall -> maxPx=8.770 (poolMax=4.50), count=400
+[PASS] M5.Camera.closeupAndPan -> preset3Z=16.00, minDist=2.20, panMoved=0.394
+[PASS] M5.Sky.assetsLoaded -> sky0=2048x1024 sky1=2048x1024 sky2=2048x1024
+[PASS] M5.SoftBlock.noFloatingRotated -> L4RestTopY=1.289, rotFallTopY=0.633, clippedGroundVerts=4
+[PASS] M5.Box.poolOverhangTiltsNaturally -> A[tilt=1.55, hs=1.35, y=1.41, botTilt=1.41] B[tilt=1.57, hs=1.23, y=1.41] C[knocked=0, maxTilt=0.000]
+[PASS] M5.Domino.noClipAndSideViewAim -> knocked=5/5, maxObbPen=0.0039m, minY=-0.000, vSide=(-0.0,5.8,11.5), vFlatZ=12.5, vShooterZ=9.8
+=== Summary: 38 PASSED, 0 FAILED ===
+[PASS] Hash.collisionAndNegativeCoordinates
+[PASS] SPH.bruteForceDensity maxError=1.9895196601282805E-13
+[PASS] SPH.gridAfterIntegration
+[PASS] Rollback.softGrowth
+[PASS] Rollback.fluidTimer
+[PASS] Rollback.newSceneFirstTick
+[PASS] Aim.typeRefresh
+[PASS] Aim.gravityRefresh
+[PASS] Spawn.atLimit
+[PASS] Reload.atLimit
+[PASS] Reset.clearsCounters
+[PASS] Board.centralImpact
+[PASS] Board.leverArm
+[PASS] Board.mirrorImpact
+[PASS] Board.stationary6s
+[PASS] Board.distinctFaces
+[PASS] Board.weakContact
+Board: onset=[83, 88, 96, 107, 119] maxOverlap=0.001091 m minY=0.00000000 m
+[PASS] Board.sequence
+[PASS] Board.contactBounds
+[PASS] Board.orthonormal
+[PASS] Board.restingStack
+[PASS] Board.wakeAfterImpact
+[PASS] Board.checkpoint
+Stack 0.0 deg: min vertical separation 0.7468 m, final 0.8133 m
+[PASS] Soft.stack.0.0
+Stack 22.5 deg: min vertical separation 0.7468 m, final 0.8133 m
+[PASS] Soft.stack.22.5
+Stack 45.0 deg: min vertical separation 0.7468 m, final 0.8133 m
+[PASS] Soft.stack.45.0
+[PASS] Soft.recoverCoincident
+[PASS] Soft.noAttraction
+[PASS] Soft.momentumAndDissipation
+[PASS] Soft.boxSeparation
+[PASS] Soft.spawnWhilePaused.L2
+L2 repeated spawn: minimum center distance 0.6583 m, final 0.8018 m
+[PASS] Soft.repeatedDrop.L2
+[PASS] Soft.spawnWhilePaused.L4
+L4 repeated spawn: minimum center distance 0.6175 m, final 0.8080 m
+[PASS] Soft.repeatedDrop.L4
+[PASS] Pace.sameTrajectory.IRON
+[PASS] Pace.sameTrajectory.RUBBER
+[PASS] Pace.100ms
+[PASS] Pace.noPauseBacklog
+[PASS] Pace.experimentRealTime
+[PASS] Drop.complete g=9.81
+[PASS] Drop.equalTime g=9.81
+[PASS] Drop.peakError g=9.81
+g=9.81 impact=0.783333 s iron=0.18393750 m rubber=2.01042325 m
+[PASS] Drop.csv
+[PASS] Drop.repeatability
+[PASS] Drop.complete g=1.0
+[PASS] Drop.equalTime g=1.0
+[PASS] Drop.peakError g=1.0
+g=1.00 impact=2.450000 s iron=0.18628472 m rubber=2.01383333 m
+[PASS] Drop.complete g=20.0
+[PASS] Drop.equalTime g=20.0
+[PASS] Drop.peakError g=20.0
+g=20.00 impact=0.550000 s iron=0.18046875 m rubber=1.98406250 m
+[PASS] Drop.changedGravity
+[PASS] Drop.isolateEntities
+[PASS] Drop.restoreScene
+[PASS] Swing.aim
+[PASS] Swing.cancelDrag
+[PASS] Swing.labStep
+[PASS] Swing.scene
+[PASS] Swing.addSoft
+[PASS] Swing.reset
+[PASS] Swing.firstStyle
+[PASS] Swing.dominoCamera
+[PASS] Swing.dominoDemo
+[PASS] Swing.dominoReset
+[PASS] Swing.dominoMouseRelease
+[PASS] Swing.noPhantomPool
+[PASS] Swing.wallView
+[PASS] Swing.wallKey
+[PASS] Swing.slowToggle
+[PASS] Swing.restoreRate
+[PASS] Swing.poolRestored
+Regression: 70 PASSED, 0 FAILED
